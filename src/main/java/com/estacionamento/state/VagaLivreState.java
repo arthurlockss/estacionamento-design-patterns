@@ -24,6 +24,18 @@ public class VagaLivreState implements EstadoVaga {
     }
 
     @Override
+    public void reservar(Vaga vaga, Veiculo veiculo) {
+        if (veiculo == null) {
+            throw new IllegalArgumentException("O veiculo nao pode ser nulo.");
+        }
+        if (veiculo.getPlaca() == null || veiculo.getPlaca().isBlank()) {
+            throw new IllegalArgumentException("A placa do veiculo reservado nao pode ser nula ou vazia.");
+        }
+        vaga.setVeiculoReservado(veiculo);
+        vaga.setEstado(new VagaReservadaState());
+    }
+
+    @Override
     public String getNome() {
         return "Livre";
     }

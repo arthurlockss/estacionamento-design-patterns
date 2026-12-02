@@ -21,6 +21,12 @@ public class VagaOcupadaState implements EstadoVaga {
     }
 
     @Override
+    public void reservar(Vaga vaga, Veiculo veiculo) {
+        throw new IllegalStateException(
+                "Vaga #" + vaga.getNumero() + " esta ocupada por " + vaga.getVeiculoAtual() + " e nao pode ser reservada.");
+    }
+
+    @Override
     public String getNome() {
         return "Ocupada";
     }

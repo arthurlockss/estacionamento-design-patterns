@@ -1,6 +1,7 @@
 package com.estacionamento;
 
 import com.estacionamento.decorator.LavagemDecorator;
+import com.estacionamento.decorator.ManobristaDecorator;
 import com.estacionamento.decorator.SeguroDecorator;
 import com.estacionamento.decorator.ServicoPermanencia;
 import com.estacionamento.decorator.TarifaBase;
@@ -15,12 +16,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Classe executável que demonstra o fluxo completo do estacionamento:
- * entrada de veículos (State), tentativa de operações inválidas,
- * contratação de serviços adicionais (Decorator) e saída com comprovante.
+ * Classe executavel que demonstra o fluxo completo do estacionamento:
+ * entrada de veiculos (State), tentativa de operacoes invalidas,
+ * contratacao de servicos adicionais (Decorator) e saida com comprovante,
+ * alem dos cenarios da extensao (reserva de vaga e servico de manobrista).
  *
- * Os horários de entrada e saída são fixos para que a saída do programa
- * seja sempre a mesma e fácil de conferir.
+ * Os horarios de entrada e saida sao fixos para que a saida do programa
+ * seja sempre a mesma e facil de conferir.
  */
 public class Main {
 
@@ -61,8 +63,47 @@ public class Main {
         registrarSaida(permanenciaOnix, servicoOnix, hoje.withHour(14));
 
         titulo("6. Vaga #1 liberada pode receber um novo veiculo");
-        registrarEntrada(vagas.get(0), hb20, hoje.withHour(15));
+        Permanencia permanenciaHb20 = registrarEntrada(vagas.get(0), hb20, hoje.withHour(15));
         listarVagas(vagas);
+
+        // --- EXTENSAO PARTE 2 ---
+
+        titulo("7. Reserva de vaga e bloqueios (VagaReservadaState)");
+        Veiculo argo = new Veiculo("GHI-1020", "Fiat Argo");
+        Veiculo corolla = new Veiculo("JKL-3040", "Toyota Corolla");
+
+        registrarReserva(vagas.get(1), argo);
+        listarVagas(vagas);
+
+        tentar("Reservar a vaga #2, que ja esta reservada", () -> vagas.get(1).reservar(corolla));
+        tentar("Ocupar a vaga #2 com outro veiculo (Toyota Corolla)", () -> vagas.get(1).ocupar(corolla));
+        tentar("Reservar a vaga #1, que esta ocupada pelo HB20", () -> vagas.get(0).reservar(corolla));
+
+        titulo("8. Efetivacao e cancelamento de reserva");
+        Permanencia permanenciaArgo = registrarEntrada(vagas.get(1), argo, hoje.withHour(15).withMinute(30));
+
+        registrarReserva(vagas.get(2), corolla);
+        listarVagas(vagas);
+
+        System.out.println("Cancelando reserva da vaga #3...");
+        vagas.get(2).liberar();
+        listarVagas(vagas);
+
+        titulo("9. Saida com servico de Manobrista (ManobristaDecorator)");
+        ServicoPermanencia servicoArgo = new ManobristaDecorator(new TarifaBase(permanenciaArgo));
+        registrarSaida(permanenciaArgo, servicoArgo, hoje.withHour(17).withMinute(15));
+
+        System.out.println();
+        ServicoPermanencia servicoHb20 = new TarifaBase(permanenciaHb20);
+        servicoHb20 = new LavagemDecorator(servicoHb20);
+        servicoHb20 = new SeguroDecorator(servicoHb20);
+        servicoHb20 = new ManobristaDecorator(servicoHb20);
+        registrarSaida(permanenciaHb20, servicoHb20, hoje.withHour(17).withMinute(30));
+    }
+
+    private static void registrarReserva(Vaga vaga, Veiculo veiculo) {
+        vaga.reservar(veiculo);
+        System.out.println("Reserva: " + veiculo + " na vaga #" + vaga.getNumero());
     }
 
     private static Permanencia registrarEntrada(Vaga vaga, Veiculo veiculo, LocalDateTime horaEntrada) {

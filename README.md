@@ -103,3 +103,64 @@ ServicoPermanencia servico = new SeguroDecorator(new LavagemDecorator(new Tarifa
 | Luiz Coral | [@Luizcoral](https://github.com/Luizcoral) | Padrão State: `EstadoVaga`, `VagaLivreState`, `VagaOcupadaState` e ligação com a classe `Vaga`. |
 | Bernardo | [@bernardosvent](https://github.com/bernardosvent) | Padrão Decorator: `ServicoPermanencia`, `TarifaBase`, `ServicoDecorator`, `LavagemDecorator` e `SeguroDecorator`. |
 | Mateus | [@mateusinacion](https://github.com/mateusinacion) | Classe `Main` com o fluxo completo, testes manuais no console e revisão final do README. |
+
+---
+
+## Parte 2 — Extensão dos Padrões (Equipe Extensora)
+
+Extensão feita em cima do projeto original, mantendo o código, os 6 cenários da `Main` e os créditos da Parte 1. Adiciona reserva de vagas (State) e serviço de manobrista (Decorator). Não há novas dependências e a execução continua igual à da Parte 1.
+
+### State (reserva de vaga)
+
+- `EstadoVaga`: ganhou o método `reservar(Vaga, Veiculo)`.
+- `Vaga`: agora guarda `veiculoReservado` e tem `reservar(Veiculo)` e `estaReservada()`, repassando a chamada para o estado atual.
+- `VagaLivreState`: aceita `reservar()` (recusa veículo ou placa nulos/vazios) e muda a vaga para reservada.
+- `VagaReservadaState`: só deixa `ocupar()` se a placa bater com a da reserva (ignorando maiúsculas/minúsculas), mudando para ocupada. Chamar `liberar()` cancela a reserva e volta para livre. Tentar reservar de novo lança exceção.
+- `VagaOcupadaState`: recusa `reservar()`.
+
+### Decorator (manobrista)
+
+- `ManobristaDecorator`: estende `ServicoDecorator` sem mexer nos decoradores antigos (`LavagemDecorator` e `SeguroDecorator`).
+- Valor padrão de R$ 20,00, mas também aceita outro valor `>= 0` no construtor (valores negativos lançam exceção).
+
+Exemplo de composição:
+
+```java
+ServicoPermanencia servico = new ManobristaDecorator(
+        new SeguroDecorator(new LavagemDecorator(new TarifaBase(permanencia))));
+```
+
+### Novos cenários na `Main`
+
+Os 6 passos originais continuam iguais e foram adicionados mais 3 no final:
+
+7. Reserva a vaga 2 para um Fiat Argo (`GHI-1020`) e tenta operações inválidas (reservar a vaga 2 de novo, entrar com outro carro nela e reservar a vaga 1 ocupada). Todas são bloqueadas.
+8. O Fiat Argo ocupa a vaga 2 reservada para ele. Depois a vaga 3 é reservada para um Toyota Corolla e a reserva é cancelada com `liberar()`.
+9. Saídas com manobrista: Fiat Argo (tarifa base + manobrista = R$ 40,00) e Hyundai HB20 (tarifa base + lavagem + seguro + manobrista = R$ 100,00).
+
+Trecho da saída:
+
+```
+=== 7. Reserva de vaga e bloqueios (VagaReservadaState) ===
+Reserva: Fiat Argo (Placa: GHI-1020) na vaga #2
+Reservar a vaga #2, que ja esta reservada...
+  -> Bloqueado: Vaga #2 ja esta reservada para Fiat Argo (Placa: GHI-1020).
+
++---------------- COMPROVANTE ----------------
+| Veiculo : Fiat Argo (Placa: GHI-1020)
+| Vaga    : #2
+| Entrada : 25/11/2026 15:30
+| Saida   : 25/11/2026 17:15
+| Itens   : Tarifa base (2 horas x R$ 10,00) + Manobrista (R$ 20,00)
+| TOTAL   : R$ 40,00
++---------------------------------------------
+```
+
+### Contribuição dos integrantes (Equipe Extensora)
+
+| Integrante | GitHub | Contribuição |
+|---|---|---|
+| Ian | [@NaiiiLr](https://github.com/NaiiiLr) | Padrão State: `VagaReservadaState`, método `reservar` em `EstadoVaga`, ajustes em `VagaLivreState`, `VagaOcupadaState` e na classe `Vaga`. |
+| Cristoffer Martins | [@cristoffer21](https://github.com/cristoffer21) | Padrão Decorator: `ManobristaDecorator` (valor padrão de R$ 20,00, valor personalizado e validações) e registro inicial no README. |
+| Nathan Henrique Frassetto | [@NathanHF](https://github.com/NathanHF) | Classe `Main`: adição dos cenários 7 a 9 (reserva, bloqueios, cancelamento e manobrista) mantendo o fluxo original. |
+| Ryan Candeu Amboni | [@ryancandeu](https://github.com/ryancandeu) | Documentação dos cenários da extensão, conferência dos testes e atualização do README. |

@@ -11,11 +11,13 @@ import com.estacionamento.state.VagaLivreState;
 public class Vaga {
     private int numero;
     private Veiculo veiculoAtual;
+    private Veiculo veiculoReservado;
     private EstadoVaga estado;
 
     public Vaga(int numero) {
         this.numero = numero;
         this.veiculoAtual = null;
+        this.veiculoReservado = null;
         this.estado = new VagaLivreState();
     }
 
@@ -24,9 +26,13 @@ public class Vaga {
         estado.ocupar(this, veiculo);
     }
 
-    /** Libera a vaga (comportamento definido pelo estado atual). */
+    /** Libera a vaga ou cancela uma reserva (comportamento definido pelo estado atual). */
     public void liberar() {
         estado.liberar(this);
+    }
+
+     public void reservar(Veiculo veiculo) {
+        estado.reservar(this, veiculo);
     }
 
     public int getNumero() {
@@ -46,6 +52,14 @@ public class Vaga {
         this.veiculoAtual = veiculoAtual;
     }
 
+    public Veiculo getVeiculoReservado() {
+        return veiculoReservado;
+    }
+
+    public void setVeiculoReservado(Veiculo veiculoReservado) {
+        this.veiculoReservado = veiculoReservado;
+    }
+
     public EstadoVaga getEstado() {
         return estado;
     }
@@ -59,9 +73,18 @@ public class Vaga {
         return this.veiculoAtual != null;
     }
 
+    public boolean estaReservada() {
+        return this.veiculoReservado != null;
+    }
+
     @Override
     public String toString() {
-        return "Vaga #" + numero + " [" + estado.getNome()
-                + (estaOcupada() ? " por " + veiculoAtual : "") + "]";
+        String detalhe = "";
+        if (estaOcupada()) {
+            detalhe = " por " + veiculoAtual;
+        } else if (estaReservada()) {
+            detalhe = " para " + veiculoReservado;
+        }
+        return "Vaga #" + numero + " [" + estado.getNome() + detalhe + "]";
     }
 }
